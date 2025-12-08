@@ -1,0 +1,231 @@
+/* --- VARIÁVEIS E RESET --- */
+:root {
+    --vermelho-natal: #D42426;
+    --verde-natal: #165B33;
+    --dourado: #F8B229;
+    --branco: #ffffff;
+    --cinza-fundo: #f9f9f9;
+    --texto: #333333;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Open Sans', sans-serif;
+    background-color: var(--branco);
+    color: var(--texto);
+    line-height: 1.6;
+}
+
+h1, h2, h3 {
+    font-family: 'Mountains of Christmas', cursive;
+    color: var(--vermelho-natal);
+}
+
+/* --- HEADER --- */
+header {
+    background-color: var(--verde-natal);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-size: 1.8rem;
+    color: var(--dourado);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: var(--branco);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover { color: var(--dourado); }
+
+/* --- HERO --- */
+.hero {
+    background: linear-gradient(135deg, var(--verde-natal) 0%, #0b2e1a 100%);
+    color: var(--branco);
+    height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.hero-content h1 {
+    font-size: 4rem;
+    color: var(--dourado);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 15px;
+}
+
+.hero-content p {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+}
+
+.btn-cta {
+    background-color: var(--vermelho-natal);
+    color: var(--branco);
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: transform 0.2s;
+    display: inline-block;
+    border: 2px solid var(--vermelho-natal);
+}
+
+.btn-cta:hover {
+    background-color: var(--branco);
+    color: var(--vermelho-natal);
+    transform: scale(1.05);
+}
+
+/* --- SEÇÕES --- */
+.section { padding: 80px 0; }
+.container { width: 90%; max-width: 1000px; margin: 0 auto; }
+.section-title { text-align: center; font-size: 3rem; margin-bottom: 50px; }
+
+/* --- TIMELINE --- */
+.timeline {
+    border-left: 4px solid var(--verde-natal);
+    margin-left: 20px;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 40px;
+    background: var(--cinza-fundo);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -42px;
+    top: 20px;
+    width: 20px;
+    height: 20px;
+    background-color: var(--vermelho-natal);
+    border-radius: 50%;
+    border: 4px solid var(--branco);
+}
+
+.year-badge {
+    background-color: var(--verde-natal);
+    color: var(--branco);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+/* --- GALERIA --- */
+.bg-light { background-color: #fff5f5; }
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.gallery-img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.gallery-img:hover {
+    transform: scale(1.03);
+    filter: brightness(1.1);
+}
+
+/* --- FOOTER --- */
+.footer-dark {
+    background-color: #222;
+    color: var(--branco);
+    text-align: center;
+}
+
+.copyright {
+    margin-top: 30px;
+    font-size: 0.8rem;
+    opacity: 0.6;
+}
+
+/* --- LIGHTBOX (Modal) --- */
+.lightbox {
+    display: none; /* Oculto por padrão */
+    position: fixed;
+    z-index: 2000;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    justify-content: center;
+    align-items: center;
+}
+
+.lightbox-content {
+    max-width: 90%;
+    max-height: 90%;
+    border: 5px solid var(--branco);
+    border-radius: 4px;
+    animation: zoom 0.3s;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@keyframes zoom {
+    from {transform:scale(0)} 
+    to {transform:scale(1)}
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .hero-content h1 { font-size: 2.5rem; }
+    .nav-links { display: none; } /* Em produção real, adicionar menu hambúrguer */
+}
