@@ -229,3 +229,16 @@ header {
     .hero-content h1 { font-size: 2.5rem; }
     .nav-links { display: none; } /* Em produção real, adicionar menu hambúrguer */
 }
+
+/* --- ESTILOS EXTRAS DA GALERIA POR ANO --- */
+.year-group {
+    margin-bottom: 60px; /* Espaço entre um ano e outro */
+}
+
+.year-title {
+    margin-bottom: 20px;
+    font-size: 2rem;
+    border-bottom: 2px solid #e0e0e0; /* Uma linha sutil abaixo do ano */
+    padding-bottom: 10px;
+    display: inline-block;
+}
