@@ -364,6 +364,8 @@ header {
 .footer-dark a { color: var(--dourado); text-decoration: none; }
 .footer-dark a:hover { text-decoration: underline; }
 .copyright { margin-top: 30px; font-size: 0.8rem; opacity: 0.6; }
+.privacy-note { max-width: 640px; width: calc(100% - 32px); margin: 30px auto 0; padding: 16px 20px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; background: rgba(255, 255, 255, 0.04); font-size: 0.9rem; line-height: 1.6; opacity: 0.9; }
+.privacy-note strong { color: var(--dourado); }
 
 /* --- RESPONSIVO --- */
 @media (max-width: 768px) {
