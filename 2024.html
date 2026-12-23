@@ -3,44 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Natal 2024 - Merry Roses</title>
+    <title>Natal 2024 — 8ª Edição | Natal Solidário</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header style="text-align: center; padding: 20px; background: var(--verde-natal);">
-        <a href="index.html" class="logo" style="color: var(--dourado); font-size: 2rem;">🎄 Merry Roses</a>
-    </header>
+<header>
+    <div class="navbar">
+        <a href="index.html" class="logo">🎄 Natal Solidário</a>
+        <nav>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="index.html#historia">História</a></li>
+                <li><a href="index.html#edicoes">Edições</a></li>
+                <li><a href="index.html#contato">Contato</a></li>
+            </ul>
+        </nav>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
 
-    <section class="section">
-        <div class="container">
-            <a href="index.html#galeria" class="back-btn">⬅ Voltar para a Home</a>
-            
-            <div style="text-align: center; margin: 40px 0;">
-                <h1 style="color: var(--vermelho-natal); font-size: 3rem;">Natal de 2017</h1>
-                <p>O ano onde tudo começou. Tivemos X voluntários e entregamos Y doces.</p>
-            </div>
+<section class="year-hero" style="background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.65)), url('img/2024/2024-00.jpg') center/cover;">
+    <div class="year-hero-content">
+        <p class="year-tag">8ª Edição</p>
+        <h1>Natal 2024</h1>
+        <p>Mais um dezembro de alegria e doçura.</p>
+    </div>
+</section>
 
-            <div class="gallery-grid">
-                <img src="/media/kai/2ccdf8b4-96af-4822-a501-d740f1a69bee/natal_solidario/img/2024/2024-00.jpg" alt="Natal 2024 foto 1" class="gallery-img">
-                <img src="/media/kai/2ccdf8b4-96af-4822-a501-d740f1a69bee/natal_solidario/img/2024/2024-40.jpg" alt="Natal 2024 foto 2" class="gallery-img">
-                <img src="/media/kai/2ccdf8b4-96af-4822-a501-d740f1a69bee/natal_solidario/img/2024/2024-41.jpg" alt="Natal 2024 foto 3" class="gallery-img">
-                <img src="/media/kai/2ccdf8b4-96af-4822-a501-d740f1a69bee/natal_solidario/img/2024/2024-50.jpg" alt="Natal 2024 foto 4" class="gallery-img"> 
-                <img src="/media/kai/2ccdf8b4-96af-4822-a501-d740f1a69bee/natal_solidario/img/2024/2024-61.jpg" alt="Natal 2024 foto 5" class="gallery-img">                                       
+<section class="section">
+    <div class="container">
+        <a href="index.html#edicoes" class="back-btn">← Voltar para as Edições</a>
+
+        <!-- EDITE AQUI: conte como foi o Natal de 2024 -->
+        <div class="year-info">
+            Descreva aqui como foi a 8ª edição — os bairros atendidos, a quantidade de pacotinhos de doces entregues, quem participou como voluntário e os momentos mais especiais do dia das entregas.
+        </div>
+
+        <h2 class="section-title" style="font-size: 2rem; margin-top: 10px;">Galeria de Fotos</h2>
+
+        <div class="gallery-grid" id="gallery">
+            <img src="img/2024/2024-00.jpg" alt="Natal 2024 — foto 1" class="gallery-img">
+            <img src="img/2024/2024-40.jpg" alt="Natal 2024 — foto 2" class="gallery-img">
+            <img src="img/2024/2024-41.jpg" alt="Natal 2024 — foto 3" class="gallery-img">
+            <img src="img/2024/2024-50.jpg" alt="Natal 2024 — foto 4" class="gallery-img">
+            <img src="img/2024/2024-61.jpg" alt="Natal 2024 — foto 5" class="gallery-img">
+
+            <!-- Para adicionar mais fotos: -->
+            <!-- <img src="img/2024/nome-da-foto.jpg" alt="Natal 2024 — descrição" class="gallery-img"> -->
+
+            <div class="empty-gallery">
+                <p class="empty-icon">📷</p>
+                <p>As fotos desta edição serão adicionadas em breve.</p>
+                <p style="margin-top: 8px; font-size: 0.85rem;">Coloque as imagens em <code>img/2024/</code> e adicione as tags &lt;img&gt; acima.</p>
             </div>
         </div>
-    </section>
-
-    <footer class="footer-dark section" style="padding: 20px;">
-        <p class="copyright">&copy; 2025 Merry Roses</p>
-    </footer>
-
-    <div id="lightbox" class="lightbox">
-        <span class="close-btn">&times;</span>
-        <img class="lightbox-content" id="lightbox-img">
     </div>
+</section>
 
-    <script src="script.js"></script>
+<nav class="year-nav">
+    <div class="year-nav-inner">
+        <a href="2023.html">← 2023</a>
+        <a href="index.html#edicoes" class="year-nav-home">Ver todas as edições</a>
+        <a href="2025.html">2025 →</a>
+    </div>
+</nav>
+
+<footer class="footer-dark" style="padding: 20px 0; text-align: center;">
+    <p class="copyright">&copy; 2026 Projeto Natal Solidário</p>
+</footer>
+
+<div id="lightbox" class="lightbox">
+    <span class="close-btn">&times;</span>
+    <button class="lightbox-btn" id="lightbox-prev" type="button" aria-label="Foto anterior">&#10094;</button>
+    <img class="lightbox-content" id="lightbox-img" alt="">
+    <button class="lightbox-btn" id="lightbox-next" type="button" aria-label="Próxima foto">&#10095;</button>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>

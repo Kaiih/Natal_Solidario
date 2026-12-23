@@ -3,117 +3,160 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Merry Roses - Natal Solidário</title>
-    
+    <title>Natal Solidário — 10 Anos Levando Alegria</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <div class="navbar">
-            <a href="#" class="logo">🎄 Merry Roses</a>
-            <nav>
-                <ul class="nav-links">
-                    <li><a href="#home">Início</a></li>
-                    <li><a href="#historia">História</a></li>
-                    <li><a href="#galeria">Galeria</a></li>
-                    <li><a href="#contato">Contato</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <h1>Levando Doçura e Alegria</h1>
-            <p>Um projeto de amor da família Rosinhas que entrega doces e sorrisos todo Natal desde 2017.</p>
-            <a href="#contato" class="btn-cta">Quero Ajudar</a>
-        </div>
-    </section>
-
-    <section id="historia" class="section">
-        <div class="container">
-            <h2 class="section-title">Nossa Jornada</h2>
-            <div class="timeline">
-                
-                <div class="timeline-item">
-                    <span class="year-badge">2017</span>
-                    <h3>O Início de Tudo</h3>
-                    <p>Começamos com poucas doações, mas com o coração cheio de vontade. Foi o ano que plantamos a semente.</p>
-                </div>
-
-                <div class="timeline-item">
-                    <span class="year-badge">2018 - 2023</span>
-                    <h3>O Crescimento</h3>
-                    <p>O projeto ganhou força! Mais voluntários, novos bairros atendidos e a certeza de que juntos somos mais fortes.</p>
-                </div>
-
-                <div class="timeline-item">
-                    <span class="year-badge">2024</span>
-                    <h3>Edição Atual</h3>
-                    <p>Continuamos firmes no propósito. Este ano preparamos surpresas ainda mais especiais.</p>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <section id="galeria" class="section bg-light">
-        <div class="container">
-            <h2 class="section-title">Galeria de Fotos</h2>
-
-            <div class="destaque-2024">
-                <h3 style="text-align: center; color: var(--vermelho-natal); margin-bottom: 20px;">🎅 Natal 2024 (Recente)</h3>
-                
-                <div class="preview-grid">
-                    <img src="img/2024/2024-00.jpg" alt="Prévia 2024" class="preview-img">
-                    <img src="img/2024/2024-40.jpg" alt="Prévia 2024" class="preview-img">
-                    <img src="img/2024/2024-41.jpg" alt="Prévia 2024" class="preview-img">
-                </div>
-
-                <div style="text-align: center; margin-top: 30px; margin-bottom: 50px;">
-                    <a href="2024.html" class="btn-cta">Ver álbum completo de 2024 ➡</a>
-                </div>
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid #ddd; margin-bottom: 40px; opacity: 0.5;">
-
-            <p style="text-align: center; margin-bottom: 20px; color: #666;">Ou viaje no tempo pelas edições passadas:</p>
-            
-            <div class="years-grid">
-                <a href="2023.html" class="year-card">🎁 2023</a>
-                <a href="2022.html" class="year-card">🎁 2022</a>
-                <a href="2021.html" class="year-card">🎁 2021</a>
-                <a href="2020.html" class="year-card">🎁 2020</a>
-                <a href="2019.html" class="year-card">🎁 2019</a>
-                <a href="2018.html" class="year-card">🎁 2018</a>
-                <a href="2017.html" class="year-card">🎁 2017</a>
-            </div>
-        </div>
-    </section>
-
-    <footer id="contato" class="section footer-dark">
-        <div class="container">
-            <h2>Faça Parte</h2>
-            <p>Aceitamos doações de doces e voluntários.</p>
-            <div class="contact-info">
-                <p>📷 Instagram: @seu_projeto</p>
-                <p>📧 Email: contato@merryroses.com.br</p>
-            </div>
-            <p class="copyright">&copy; 2025 Merry Roses - Todos os direitos reservados.</p>
-        </div>
-    </footer>
-
-    <div id="lightbox" class="lightbox">
-        <span class="close-btn">&times;</span>
-        <img class="lightbox-content" id="lightbox-img">
+<header>
+    <div class="navbar">
+        <a href="#" class="logo">🎄 Natal Solidário</a>
+        <nav>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#home">Início</a></li>
+                <li><a href="#historia">História</a></li>
+                <li><a href="#edicoes">Edições</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ul>
+        </nav>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
     </div>
+</header>
 
-    <script src="script.js"></script>
+<section id="home" class="hero">
+    <div class="hero-content">
+        <p class="hero-badge">✨ 10 Anos de Amor ✨</p>
+        <h1>Levando Doçura e Alegria</h1>
+        <p>Uma família, um propósito: entregar pacotinhos de doces e sorrisos<br>às comunidades carentes de Curitiba desde 2017.</p>
+        <a href="#edicoes" class="btn-cta">Ver as Edições</a>
+    </div>
+</section>
 
+<section id="historia" class="section">
+    <div class="container">
+        <h2 class="section-title">Nossa História</h2>
+        <div class="historia-texto">
+            <p>O Natal Solidário nasceu em 2017 de um desejo simples e genuíno: espalhar alegria durante a época mais especial do ano para famílias que mais precisam. O que começou com poucas mãos e muito coração, cresceu a cada dezembro, ganhando novos voluntários, novos bairros e novas histórias de amor.</p>
+            <p style="margin-top: 1rem;">Em 10 anos de caminhada, entregamos sorrisos, fortalecemos laços e aprendemos que a solidariedade começa em casa — e se expande por toda uma cidade.</p>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <span class="year-badge">2017</span>
+                <h3>O Início de Tudo</h3>
+                <p>A semente foi plantada. Com poucas doações e muito coração, a família realizou a primeira entrega de pacotinhos de doces.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="year-badge">2018 — 2019</span>
+                <h3>As Raízes Crescem</h3>
+                <p>O projeto ganhou força, chegando a novos bairros e contando com o apoio de amigos e vizinhos.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="year-badge">2020 — 2021</span>
+                <h3>Resistindo à Pandemia</h3>
+                <p>Mesmo nos anos mais difíceis, a solidariedade não parou. Adaptamos a forma, mas o amor continuou.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="year-badge">2022 — 2025</span>
+                <h3>Consolidação</h3>
+                <p>Mais voluntários, mais pacotinhos, mais sorrisos. O projeto se tornou uma tradição da família e da comunidade.</p>
+            </div>
+            <div class="timeline-item destaque">
+                <span class="year-badge badge-gold">2026</span>
+                <h3>🎉 10 Anos!</h3>
+                <p>Uma década de amor e dedicação. Celebramos cada família atendida, cada sorriso conquistado, cada laço formado.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="edicoes" class="section bg-light">
+    <div class="container">
+        <h2 class="section-title">As 10 Edições</h2>
+        <p class="section-subtitle">Clique em cada ano para ver as fotos e histórias.</p>
+
+        <div class="year-grid">
+            <a href="2017.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #165B33, #0b2e1a);">
+                    <span class="year-number">2017</span>
+                    <span class="year-edition">1ª Edição</span>
+                </div>
+            </a>
+            <a href="2018.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #D42426, #8b1010);">
+                    <span class="year-number">2018</span>
+                    <span class="year-edition">2ª Edição</span>
+                </div>
+            </a>
+            <a href="2019.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #165B33, #0b2e1a);">
+                    <span class="year-number">2019</span>
+                    <span class="year-edition">3ª Edição</span>
+                </div>
+            </a>
+            <a href="2020.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #6b1010, #3d0808);">
+                    <span class="year-number">2020</span>
+                    <span class="year-edition">4ª Edição</span>
+                </div>
+            </a>
+            <a href="2021.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #165B33, #0b2e1a);">
+                    <span class="year-number">2021</span>
+                    <span class="year-edition">5ª Edição</span>
+                </div>
+            </a>
+            <a href="2022.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #D42426, #8b1010);">
+                    <span class="year-number">2022</span>
+                    <span class="year-edition">6ª Edição</span>
+                </div>
+            </a>
+            <a href="2023.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #165B33, #0b2e1a);">
+                    <span class="year-number">2023</span>
+                    <span class="year-edition">7ª Edição</span>
+                </div>
+            </a>
+            <a href="2024.html" class="year-card">
+                <div class="year-card-bg" style="background-image: url('img/2024/2024-00.jpg');">
+                    <span class="year-number">2024</span>
+                    <span class="year-edition">8ª Edição</span>
+                </div>
+            </a>
+            <a href="2025.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #165B33, #0b2e1a);">
+                    <span class="year-number">2025</span>
+                    <span class="year-edition">9ª Edição</span>
+                </div>
+            </a>
+            <a href="2026.html" class="year-card">
+                <div class="year-card-bg" style="background: linear-gradient(135deg, #c9972c, #8b6a0f);">
+                    <span class="year-number">2026</span>
+                    <span class="year-edition">🎉 10ª Edição</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer id="contato" class="section footer-dark">
+    <div class="container">
+        <h2>Faça Parte</h2>
+        <p>Aceitamos doações de doces e voluntários para ajudar nas entregas.</p>
+        <div class="contact-info">
+            <p>📷 Instagram: <a href="#">@natal.solidario</a></p>
+            <p>📧 Email: <a href="mailto:contato@projeto.com">contato@projeto.com</a></p>
+        </div>
+        <p class="copyright">&copy; 2026 Projeto Natal Solidário — 10 Anos de Amor</p>
+    </div>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
