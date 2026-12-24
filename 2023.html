@@ -47,14 +47,12 @@
 
         <h2 class="section-title" style="font-size: 2rem; margin-top: 10px;">Galeria de Fotos</h2>
 
-        <div class="gallery-grid" id="gallery">
-            <!-- FOTOS: coloque as imagens em img/2023/ e adicione as tags abaixo -->
-            <!-- <img src="img/2023/nome-da-foto.jpg" alt="Natal 2023 — descrição" class="gallery-img"> -->
+        <!-- FOTOS: rode "python3 tools/publicar_fotos.py 2023" — a galeria é montada a partir de fotos/2023.js -->
+        <div class="gallery-grid" id="gallery" data-ano="2023">
 
             <div class="empty-gallery">
                 <p class="empty-icon">📷</p>
                 <p>As fotos desta edição serão adicionadas em breve.</p>
-                <p style="margin-top: 8px; font-size: 0.85rem;">Coloque as imagens em <code>img/2023/</code> e adicione as tags &lt;img&gt; acima.</p>
             </div>
         </div>
     </div>
@@ -69,6 +67,7 @@
 </nav>
 
 <footer class="footer-dark" style="padding: 20px 0; text-align: center;">
+    <p class="privacy-note"><strong>💛 Sua imagem, sua escolha.</strong> Cada foto aqui guarda um momento de carinho, mas respeitamos a privacidade de todos. Se você aparece em alguma imagem e prefere que ela seja retirada, é só <a href="index.html#contato">falar com a gente</a> que removemos com todo o cuidado.</p>
     <p class="copyright">&copy; 2026 Projeto Natal Solidário</p>
 </footer>
 
@@ -79,6 +78,7 @@
     <button class="lightbox-btn" id="lightbox-next" type="button" aria-label="Próxima foto">&#10095;</button>
 </div>
 
+<script src="fotos/2023.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
