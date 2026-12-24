@@ -374,7 +374,62 @@ header {
     pointer-events: none;
 }
 
+.lightbox { touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
+.lightbox-content { cursor: grab; }
+.lightbox-content:active { cursor: grabbing; }
+.lightbox-contador {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    color: #eee;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+}
+
+/* Atalhos flutuantes da galeria: "⬆ Início" e "Ir para o final ⬇" */
+.gallery-grid { scroll-margin-top: 90px; }
+.galeria-atalhos {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+.galeria-atalhos.visivel { opacity: 1; transform: none; }
+.galeria-atalhos.visivel button { pointer-events: auto; }
+.galeria-atalhos button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 999px;
+    background: var(--verde-natal);
+    color: var(--branco);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    transition: background 0.2s, transform 0.2s;
+}
+.galeria-atalhos button:hover { background: var(--vermelho-natal); transform: translateY(-2px); }
+.galeria-atalhos .atalho-topo { background: rgba(34,34,34,0.85); }
+.galeria-atalhos button[hidden] { display: none; }
+
 @media (max-width: 600px) {
+    .galeria-atalhos { right: 12px; bottom: 12px; }
+    .galeria-atalhos button { padding: 9px 14px; font-size: 0.8rem; }
     .lightbox-btn { width: 40px; height: 40px; font-size: 1.2rem; }
     #lightbox-prev { left: 8px; }
     #lightbox-next { right: 8px; }

@@ -58,6 +58,48 @@ function montarGaleria() {
 
     botaoMais.addEventListener('click', mostrarMais);
     mostrarMais();
+
+    // Usados pelo lightbox e pelos botões de atalho
+    gallery.totalFotos = itens.filter((i) => i.tipo !== 'video').length;
+    gallery.temMais = () => mostrados < itens.length;
+    gallery.carregarMais = () => { if (!gallery.temMais()) return false; mostrarMais(); return true; };
+    gallery.carregarTudo = () => { while (gallery.temMais()) mostrarMais(); };
+
+    criarAtalhosGaleria(gallery);
+}
+
+// Botões flutuantes "⬆ Início" e "Ir para o final ⬇" enquanto a pessoa rola pelas fotos.
+function criarAtalhosGaleria(gallery) {
+    if (gallery.totalFotos < 24) return; // poucas fotos: não precisa
+
+    const caixa = document.createElement('div');
+    caixa.className = 'galeria-atalhos';
+    caixa.innerHTML = `
+        <button type="button" class="atalho-topo" aria-label="Voltar ao início das fotos">⬆ Início</button>
+        <button type="button" class="atalho-fim" aria-label="Ir para a última foto">Ir para o final ⬇</button>`;
+    document.body.appendChild(caixa);
+    const topo = caixa.querySelector('.atalho-topo');
+    const fim = caixa.querySelector('.atalho-fim');
+
+    topo.addEventListener('click', () => gallery.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    fim.addEventListener('click', () => {
+        gallery.carregarTudo();
+        // Rola até a última foto (as do meio não são baixadas no caminho: elas têm loading="lazy")
+        gallery.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    });
+
+    function atualizar() {
+        const r = gallery.getBoundingClientRect();
+        const alturaTela = window.innerHeight;
+        const dentro = r.top < alturaTela * 0.4 && r.bottom > alturaTela * 0.3;
+        caixa.classList.toggle('visivel', dentro);
+        topo.hidden = r.top > -alturaTela * 0.5;
+        fim.hidden = !gallery.temMais() && r.bottom < alturaTela + 150;
+    }
+    window.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('resize', atualizar);
+    new MutationObserver(atualizar).observe(gallery, { childList: true });
+    atualizar();
 }
 
 // Capa dos cards de ano na página inicial: <div class="year-card-bg" data-capa="2017/thumb/foto.jpg">
@@ -312,38 +354,154 @@ document.addEventListener('DOMContentLoaded', function () {
     const prevBtn = document.getElementById('lightbox-prev');
     const nextBtn = document.getElementById('lightbox-next');
 
+    const galeria = document.getElementById('gallery');
     let galleryImages = [];
     let currentIndex = 0;
+
+    // Contador "12 / 377"
+    let contador = null;
+    if (lightbox) {
+        contador = document.createElement('div');
+        contador.className = 'lightbox-contador';
+        lightbox.appendChild(contador);
+    }
+    if (lightboxImg) lightboxImg.draggable = false;
+
+    const fotoUrl = (img) => img.dataset.full || img.src;
+    const temMaisNaGaleria = () => !!(galeria && galeria.temMais && galeria.temMais());
 
     function openLightbox(images, index) {
         galleryImages = images;
         currentIndex = index;
         showImage();
         if (lightbox) lightbox.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // a página de trás não rola
     }
 
     function showImage() {
         if (!lightboxImg || !galleryImages[currentIndex]) return;
-        lightboxImg.src = galleryImages[currentIndex].dataset.full || galleryImages[currentIndex].src;
+        lightboxImg.src = fotoUrl(galleryImages[currentIndex]);
         lightboxImg.alt = galleryImages[currentIndex].alt;
         if (prevBtn) prevBtn.disabled = currentIndex === 0;
-        if (nextBtn) nextBtn.disabled = currentIndex === galleryImages.length - 1;
+        if (nextBtn) nextBtn.disabled = currentIndex === galleryImages.length - 1 && !temMaisNaGaleria();
+        if (contador) {
+            const total = (galeria && galeria.totalFotos) || galleryImages.length;
+            contador.textContent = `${currentIndex + 1} / ${total}`;
+        }
+        // Já baixa a anterior e a próxima, para a troca ficar instantânea
+        [currentIndex - 1, currentIndex + 1].forEach((i) => {
+            if (galleryImages[i]) new Image().src = fotoUrl(galleryImages[i]);
+        });
     }
 
     function navigate(dir) {
-        const newIndex = currentIndex + dir;
-        if (newIndex >= 0 && newIndex < galleryImages.length) {
-            currentIndex = newIndex;
-            showImage();
+        let newIndex = currentIndex + dir;
+        // Chegou na última foto carregada? Carrega o próximo lote da galeria e continua
+        if (newIndex >= galleryImages.length && galeria && galeria.carregarMais && galeria.carregarMais()) {
+            galleryImages = Array.from(galeria.querySelectorAll('.gallery-img'));
         }
+        if (newIndex < 0 || newIndex >= galleryImages.length) return false;
+        currentIndex = newIndex;
+        showImage();
+        return true;
     }
 
     function closeLightbox() {
         if (lightbox) lightbox.style.display = 'none';
+        document.body.style.overflow = '';
+        if (lightboxImg) lightboxImg.style.transform = lightboxImg.style.opacity = lightboxImg.style.transition = '';
+    }
+
+    // Troca com animação: a foto sai para um lado e a nova entra pelo outro
+    let animando = false;
+    function deslizar(dir) {
+        if (animando || !lightboxImg) return;
+        const temProxima = dir > 0 ? (currentIndex < galleryImages.length - 1 || temMaisNaGaleria()) : currentIndex > 0;
+        if (!temProxima) { voltarAoCentro(); return; }
+        animando = true;
+        lightboxImg.style.transition = 'transform 0.18s ease-in, opacity 0.18s ease-in';
+        lightboxImg.style.transform = `translateX(${dir > 0 ? -60 : 60}vw)`;
+        lightboxImg.style.opacity = '0';
+        setTimeout(() => {
+            navigate(dir);
+            lightboxImg.style.transition = 'none';
+            lightboxImg.style.transform = `translateX(${dir > 0 ? 30 : -30}vw)`;
+            void lightboxImg.offsetWidth; // aplica a posição de entrada antes de animar
+            lightboxImg.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+            lightboxImg.style.transform = '';
+            lightboxImg.style.opacity = '';
+            setTimeout(() => { animando = false; }, 230);
+        }, 180);
+    }
+    function voltarAoCentro() {
+        if (!lightboxImg) return;
+        lightboxImg.style.transition = 'transform 0.2s ease-out, opacity 0.2s ease-out';
+        lightboxImg.style.transform = '';
+        lightboxImg.style.opacity = '';
+    }
+
+    // Arrastar para o lado (dedo no celular ou mouse) troca de foto; arrastar para baixo fecha.
+    let toque = null;
+    let acabouDeArrastar = false;
+    if (lightbox && lightboxImg) {
+        lightbox.addEventListener('pointerdown', (e) => {
+            if (animando || e.target.closest('.lightbox-btn, .close-btn')) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (window.visualViewport && window.visualViewport.scale > 1.05) return; // com zoom de pinça, deixa mover a foto
+            toque = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, direcao: null };
+            lightboxImg.style.transition = 'none';
+        });
+        lightbox.addEventListener('pointermove', (e) => {
+            if (!toque || e.pointerId !== toque.id) return;
+            toque.dx = e.clientX - toque.x;
+            toque.dy = e.clientY - toque.y;
+            if (!toque.direcao && Math.hypot(toque.dx, toque.dy) > 10) {
+                toque.direcao = Math.abs(toque.dx) > Math.abs(toque.dy) ? 'lado' : 'vertical';
+            }
+            if (toque.direcao === 'lado') {
+                const naPonta = (toque.dx > 0 && currentIndex === 0) ||
+                                (toque.dx < 0 && currentIndex === galleryImages.length - 1 && !temMaisNaGaleria());
+                lightboxImg.style.transform = `translateX(${toque.dx * (naPonta ? 0.3 : 1)}px)`;
+            } else if (toque.direcao === 'vertical' && toque.dy > 0) {
+                lightboxImg.style.transform = `translateY(${toque.dy}px)`;
+                lightboxImg.style.opacity = String(Math.max(0.3, 1 - toque.dy / 400));
+            }
+        });
+        const soltar = (e) => {
+            if (!toque || e.pointerId !== toque.id) return;
+            const { dx, dy, direcao } = toque;
+            toque = null;
+            if (!direcao) return; // foi só um clique
+            acabouDeArrastar = true;
+            setTimeout(() => { acabouDeArrastar = false; }, 0);
+            const limite = Math.min(80, window.innerWidth * 0.15);
+            if (direcao === 'lado' && Math.abs(dx) > limite) deslizar(dx < 0 ? 1 : -1);
+            else if (direcao === 'vertical' && dy > 120) closeLightbox();
+            else voltarAoCentro();
+        };
+        lightbox.addEventListener('pointerup', soltar);
+        lightbox.addEventListener('pointercancel', soltar);
+
+        // Rolagem para o lado no touchpad (dois dedos) ou mouse com rolagem horizontal
+        let somaRolagem = 0;
+        let rolagemTravada = false;
+        let fimDaRolagem = null;
+        lightbox.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+            e.preventDefault();
+            // Espera o gesto terminar (inércia do touchpad) antes de aceitar outro
+            clearTimeout(fimDaRolagem);
+            fimDaRolagem = setTimeout(() => { rolagemTravada = false; somaRolagem = 0; }, 220);
+            if (rolagemTravada) return;
+            somaRolagem += e.deltaX;
+            if (Math.abs(somaRolagem) > 60) {
+                rolagemTravada = true;
+                deslizar(somaRolagem > 0 ? 1 : -1);
+            }
+        }, { passive: false });
     }
 
     // Um único listener na galeria: funciona também para as fotos do "Ver mais".
-    const galeria = document.getElementById('gallery');
     if (galeria) {
         galeria.addEventListener('click', (e) => {
             const img = e.target.closest('.gallery-img');
@@ -359,7 +517,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (lightbox) {
         lightbox.addEventListener('click', function (e) {
-            if (e.target === lightbox) closeLightbox();
+            if (e.target === lightbox && !acabouDeArrastar) closeLightbox();
         });
     }
 
