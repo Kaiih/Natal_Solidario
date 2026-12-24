@@ -30,6 +30,7 @@ SAIDA = RAIZ / "mapa" / "trajeto.js"
 # rotulo: lado do nome — "direita", "esquerda", "cima" ou "baixo"
 PONTOS = [
     {"nome": "Capão Raso",                 "tipo": "saida",    "lat": -25.5046, "lon": -49.2985, "rotulo": "baixo"},
+    {"nome": "Campo Alegre - CIC",         "tipo": "doces",    "lat": -25.4976, "lon": -49.3187, "rotulo": "cima"},
     {"nome": "Vila Nossa Senhora da Luz",  "tipo": "parada",   "lat": -25.5045, "lon": -49.3237, "rotulo": "direita"},
     {"nome": "Terminal do CIC",            "tipo": "passagem", "lat": -25.5116, "lon": -49.3247, "rotulo": "baixo"},
     {"nome": "Fazendinha",                 "tipo": "passagem", "lat": -25.4774, "lon": -49.3264, "rotulo": "direita"},
@@ -59,6 +60,11 @@ BAIRRO_ROTULO = {
 
 LARGURA = 900            # largura do desenho (unidades do SVG)
 MARGEM_GRAUS = 0.0085    # folga em volta dos pontos
+
+# Como desenhar o caminho entre os pontos:
+#   "curvas" = uma linha suave e contínua passando por todos os pontos, na ordem (fica limpo, sem linhas emboladas)
+#   "ruas"   = segue as ruas de verdade, calculado pelo OSRM (mais real, mas vai e volta pelas mesmas avenidas)
+CAMINHO = "curvas"
 USER_AGENT = "natal-solidario-mapa/1.0"
 OVERPASS = [
     "https://overpass-api.de/api/interpreter",
@@ -130,6 +136,32 @@ def caminho(pts, fechar=False):
     return s + ("Z" if fechar else "")
 
 
+def curvas_ligando(pts):
+    """Linha suave e contínua passando por todos os pontos, na ordem (Catmull-Rom centrípeta,
+    convertida em curvas de Bézier). A versão "centrípeta" não faz laços nem bicos nos pontos."""
+    def dist(a, b):
+        return math.hypot(b[0] - a[0], b[1] - a[1]) ** 0.5 or 1e-6
+
+    d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
+    for i in range(len(pts) - 1):
+        p0 = pts[i - 1] if i > 0 else pts[i]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[i + 2] if i + 2 < len(pts) else pts[i + 1]
+        d1, d2, d3 = dist(p0, p1), dist(p1, p2), dist(p2, p3)
+        if p0 == p1:   # começo: sem ponto anterior
+            b1 = p1
+        else:
+            b1 = tuple((d1 * d1 * p2[k] - d2 * d2 * p0[k] + (2 * d1 * d1 + 3 * d1 * d2 + d2 * d2) * p1[k])
+                       / (3 * d1 * (d1 + d2)) for k in (0, 1))
+        if p3 == p2:   # fim: sem próximo ponto
+            b2 = p2
+        else:
+            b2 = tuple((d3 * d3 * p1[k] - d2 * d2 * p3[k] + (2 * d3 * d3 + 3 * d3 * d2 + d2 * d2) * p2[k])
+                       / (3 * d3 * (d3 + d2)) for k in (0, 1))
+        d += f" C{b1[0]:.1f},{b1[1]:.1f} {b2[0]:.1f},{b2[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"
+    return d
+
+
 def dentro(pts, altura, folga=60):
     return any(-folga <= x <= LARGURA + folga and -folga <= y <= altura + folga for x, y in pts)
 
@@ -155,19 +187,25 @@ def main():
     proj, altura = criar_projecao(lat_min, lat_max, lon_min, lon_max)
     print(f"Desenho: {LARGURA} x {altura}")
 
-    # 1) Trajeto pelas ruas (OSRM)
-    print("1/3 Calculando o trajeto pelas ruas…")
+    # 1) Trajeto (o OSRM dá a distância pelas ruas; no modo "ruas" também o desenho)
+    print("1/3 Calculando o trajeto…")
     coords = ";".join(f"{p['lon']},{p['lat']}" for p in PONTOS)
     rota = baixar(f"https://router.project-osrm.org/route/v1/driving/{coords}?overview=full&geometries=geojson")
     if rota.get("code") != "Ok":
         raise SystemExit(f"OSRM não achou o trajeto: {rota.get('code')}")
-    linha = [proj(lon, lat) for lon, lat in rota["routes"][0]["geometry"]["coordinates"]]
-    rota_d = caminho(simplificar(linha, 0.8))
     km = rota["routes"][0]["distance"] / 1000
-    # Marcadores no ponto da rua mais próximo (assim ficam em cima do caminho)
+
+    if CAMINHO == "ruas":
+        linha = [proj(lon, lat) for lon, lat in rota["routes"][0]["geometry"]["coordinates"]]
+        rota_d = caminho(simplificar(linha, 0.8))
+        # Marcadores no ponto da rua mais próximo (assim ficam em cima do caminho)
+        posicoes = [proj(*w["location"]) for w in rota["waypoints"]]
+    else:
+        posicoes = [proj(p["lon"], p["lat"]) for p in PONTOS]
+        rota_d = curvas_ligando(posicoes)
+
     pontos = []
-    for p, w in zip(PONTOS, rota["waypoints"]):
-        x, y = proj(*w["location"])
+    for p, (x, y) in zip(PONTOS, posicoes):
         pontos.append({"nome": p["nome"], "tipo": p["tipo"], "x": round(x, 1), "y": round(y, 1), "rotulo": p["rotulo"]})
 
     # 2) Ruas principais e rios (Overpass)

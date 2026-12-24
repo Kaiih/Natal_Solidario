@@ -247,16 +247,105 @@ function montarMapa() {
             <text x="24" y="${A - 22}" class="mapa-cidade">Curitiba · PR</text>
             <path d="${rota}" class="mapa-rota-sombra"/>
             <path d="${rota}" class="mapa-rota"/>
+            <g class="mapa-setas"></g>
             ${marcadores.join('')}
             <g class="mapa-balas"></g>
             ${camionete}
             </g>
         </svg>
         <ol class="mapa-lista">${lista.join('')}</ol>
-        <p class="mapa-legenda"><span>🏠 saída</span><span><b class="mapa-num">1</b> comunidades</span><span>🍬 muitos doces pelo caminho</span><span class="mapa-legenda-passagem">caminho</span></p>
         <p class="mapa-nota">Trajeto aproximado${mapa.km ? ` (cerca de ${Math.round(mapa.km)} km)` : ''} · Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap</a></p>`;
 
+    desenharSetas(caixa, pontos);
+    posicionarNomes(caixa, pontos);
+    // As fontes podem terminar de carregar depois: mede de novo com a largura certa
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => posicionarNomes(caixa, pontos));
     animarCamionete(caixa, pontos);
+}
+
+// Coloca cada nome no lado em que ele menos atrapalha: testa várias posições em volta do marcador
+// e escolhe a que encosta menos no caminho, nos outros marcadores e nos outros nomes.
+function posicionarNomes(caixa, pontos) {
+    const svg = caixa.querySelector('svg');
+    const rota = svg.querySelector('.mapa-rota');
+    const [, , L, A] = svg.getAttribute('viewBox').split(' ').map(Number);
+    const grupos = svg.querySelectorAll('.mapa-parada, .mapa-saida, .mapa-doces, .mapa-passagem');
+
+    // Área ocupada por cada tipo de marcador (em volta do ponto x,y)
+    const areaMarcador = {
+        parada: [-19, -55, 19, 3], saida: [-25, -73, 35, 5], doces: [-27, -27, 27, 27], passagem: [-8, -8, 8, 8],
+    };
+    const caixas = pontos.map((p) => {
+        const [x1, y1, x2, y2] = areaMarcador[p.tipo] || areaMarcador.passagem;
+        return [p.x + x1, p.y + y1, p.x + x2, p.y + y2];
+    });
+
+    // Pontinhos ao longo do caminho, para saber onde ele passa
+    const total = rota.getTotalLength();
+    const caminho = [];
+    for (let d = 0; d <= total; d += 5) caminho.push(rota.getPointAtLength(d));
+
+    const sobrepoe = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) *
+                               Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const colocados = [];
+
+    grupos.forEach((g, i) => {
+        const texto = g.querySelector('.mapa-rotulo');
+        const p = pontos[i];
+        if (!texto || !p) return;
+        const larg = texto.getComputedTextLength();
+        const alt = texto.classList.contains('mapa-rotulo-passagem') ? 15 : 18;
+        const [bx1, by1, bx2, by2] = caixas[i].map((v, k) => v - (k % 2 ? p.y : p.x)); // relativo ao ponto
+        const meioY = (by1 + by2) / 2;
+        const G = 6; // folga entre o marcador e o nome
+        // [nome do lado, x, y da linha de base, alinhamento]
+        const opcoes = [
+            ['direita', bx2 + G, meioY + alt * 0.35, 'start'],
+            ['esquerda', bx1 - G, meioY + alt * 0.35, 'end'],
+            ['cima', 0, by1 - G, 'middle'],
+            ['baixo', 0, by2 + G + alt * 0.8, 'middle'],
+            ['cima-direita', bx2 - 4, by1 - 2, 'start'],
+            ['cima-esquerda', bx1 + 4, by1 - 2, 'end'],
+            ['baixo-direita', bx2 - 4, by2 + alt * 0.8, 'start'],
+            ['baixo-esquerda', bx1 + 4, by2 + alt * 0.8, 'end'],
+        ];
+        let melhor = null;
+        opcoes.forEach(([lado, x, y, ancora], ordem) => {
+            const esq = p.x + (ancora === 'start' ? x : ancora === 'end' ? x - larg : x - larg / 2);
+            const box = [esq - 3, p.y + y - alt * 0.8, esq + larg + 3, p.y + y + alt * 0.25];
+            let custo = ordem * 0.5 + (lado === p.rotulo ? -2 : 0); // pequena preferência pelo lado pedido
+            const fora = Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (L - 8)) +
+                         Math.max(0, 8 - box[1]) + Math.max(0, box[3] - (A - 8));
+            custo += fora * 50;
+            caixas.forEach((c, j) => { if (j !== i) custo += sobrepoe(box, c) * 0.6; });
+            colocados.forEach((c) => { custo += sobrepoe(box, c) * 1.2; });
+            caminho.forEach((c) => {
+                if (c.x > box[0] && c.x < box[2] && c.y > box[1] && c.y < box[3]) custo += 12;
+            });
+            if (!melhor || custo < melhor.custo) melhor = { custo, x, y, ancora, box };
+        });
+        texto.setAttribute('x', melhor.x.toFixed(1));
+        texto.setAttribute('y', melhor.y.toFixed(1));
+        texto.setAttribute('text-anchor', melhor.ancora);
+        colocados.push(melhor.box);
+    });
+}
+
+// Setinhas ao longo do caminho mostrando o sentido da carreata (longe dos marcadores, para não poluir)
+function desenharSetas(caixa, pontos) {
+    const rota = caixa.querySelector('.mapa-rota');
+    const grupo = caixa.querySelector('.mapa-setas');
+    if (!rota || !grupo) return;
+    const total = rota.getTotalLength();
+    let html = '';
+    for (let d = 50; d < total - 30; d += 95) {
+        const a = rota.getPointAtLength(d);
+        if (pontos.some((p) => Math.hypot(p.x - a.x, p.y - a.y) < 40)) continue;
+        const b = rota.getPointAtLength(d + 2);
+        const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+        html += `<path d="M-5 -5.5 L3 0 L-5 5.5" transform="translate(${a.x.toFixed(1)},${a.y.toFixed(1)}) rotate(${ang.toFixed(0)})"/>`;
+    }
+    grupo.innerHTML = html;
 }
 
 // A camionete percorre o trajeto e o Papai Noel joga balas — mais balas perto das comunidades e dos doces.

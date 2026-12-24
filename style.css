@@ -462,6 +462,7 @@ header {
 .mapa-rota-sombra { fill: none; stroke: rgba(22, 91, 51, 0.55); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .mapa-rota { fill: none; stroke: var(--dourado); stroke-width: 4; stroke-dasharray: 12 10; stroke-linecap: round; animation: mapa-andar 1.2s linear infinite; }
 @keyframes mapa-andar { to { stroke-dashoffset: -22; } }
+.mapa-setas path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .mapa-sombra { fill: rgba(0,0,0,0.2); }
 .mapa-alfinete { fill: var(--vermelho-natal); stroke: #fff; stroke-width: 3; }
 .mapa-numero { fill: #fff; font-size: 18px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
@@ -486,10 +487,6 @@ header {
 .mapa-lista li.doces { background: #fff6dd; border-color: #f3d98f; color: #a86b00; }
 .mapa-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--vermelho-natal); color: #fff; font-size: 0.8rem; font-weight: 700; }
 .mapa-lista li.saida .mapa-num, .mapa-lista li.doces .mapa-num { background: none; font-size: 1rem; }
-.mapa-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; font-size: 0.8rem; color: #777; }
-.mapa-legenda span { display: inline-flex; align-items: center; gap: 5px; }
-.mapa-legenda .mapa-num { width: 18px; height: 18px; font-size: 0.65rem; }
-.mapa-legenda-passagem::before { content: ""; width: 22px; border-top: 3px dashed var(--dourado); }
 .mapa-nota { text-align: center; font-size: 0.8rem; color: #999; margin-top: 6px; }
 
 @media (max-width: 600px) {
