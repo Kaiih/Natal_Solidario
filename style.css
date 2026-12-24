@@ -381,6 +381,57 @@ header {
 }
 @keyframes zoom { from { transform: scale(0); } to { transform: scale(1); } }
 
+/* --- MAPA DO TRAJETO --- */
+.mapa-intro { text-align: center; max-width: 640px; margin: 0 auto 25px; color: #555; }
+.mapa-carreata { max-width: 960px; margin: 0 auto 10px; }
+.mapa-carreata svg { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+.mapa-fundo { fill: #f4efe1; }
+.mapa-grade { fill: none; stroke: rgba(22, 91, 51, 0.07); stroke-width: 1; }
+.mapa-cidade { font-family: 'Mountains of Christmas', cursive; font-size: 26px; font-weight: 700; fill: var(--verde-natal); opacity: 0.55; }
+.mapa-bussola circle { fill: #fff; stroke: rgba(0,0,0,0.12); }
+.mapa-bussola path { fill: var(--vermelho-natal); }
+.mapa-bussola text { font-size: 13px; font-weight: 700; fill: #555; text-anchor: middle; }
+.mapa-rota-sombra { fill: none; stroke: rgba(22, 91, 51, 0.18); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.mapa-rota { fill: none; stroke: var(--dourado); stroke-width: 4; stroke-dasharray: 12 10; stroke-linecap: round; animation: mapa-andar 1.2s linear infinite; }
+@keyframes mapa-andar { to { stroke-dashoffset: -22; } }
+.mapa-sombra { fill: rgba(0,0,0,0.2); }
+.mapa-alfinete { fill: var(--vermelho-natal); stroke: #fff; stroke-width: 3; }
+.mapa-numero { fill: #fff; font-size: 18px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.mapa-casa-parede { fill: #fff8e7; stroke: var(--verde-natal); stroke-width: 2.5; }
+.mapa-casa-telhado { fill: var(--vermelho-natal); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.mapa-casa-porta { fill: var(--verde-natal); }
+.mapa-casa-janela { fill: #ffd76a; stroke: var(--verde-natal); stroke-width: 1.5; }
+.mapa-mastro { stroke: #555; stroke-width: 2.5; stroke-linecap: round; }
+.mapa-bandeira { fill: var(--verde-natal); stroke: var(--dourado); stroke-width: 1.5; transform-box: fill-box; transform-origin: left center; animation: mapa-tremular 1.6s ease-in-out infinite; }
+@keyframes mapa-tremular { 50% { transform: skewY(-6deg) scaleX(0.92); } }
+.mapa-doces-brilho { fill: rgba(248, 178, 41, 0.28); stroke: var(--dourado); stroke-width: 2; stroke-dasharray: 4 4; }
+.mapa-passagem-ponto { fill: #fff; stroke: var(--verde-natal); stroke-width: 3; }
+.mapa-emoji { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.mapa-bala { font-size: 18px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.mapa-rotulo { font-size: 17px; font-weight: 700; fill: var(--verde-natal); paint-order: stroke; stroke: #f4efe1; stroke-width: 5px; stroke-linejoin: round; }
+.mapa-rotulo-doces { fill: #a86b00; }
+.mapa-rotulo-passagem { font-size: 14px; font-weight: 600; font-style: italic; fill: #777; }
+
+.mapa-lista { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; padding: 0; }
+.mapa-lista li { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 999px; background: #fff; border: 1px solid #e5e0d0; font-size: 0.9rem; font-weight: 600; color: var(--verde-natal); }
+.mapa-lista li.passagem { padding-left: 12px; font-weight: 400; font-style: italic; color: #777; border-style: dashed; }
+.mapa-lista li.doces { background: #fff6dd; border-color: #f3d98f; color: #a86b00; }
+.mapa-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--vermelho-natal); color: #fff; font-size: 0.8rem; font-weight: 700; }
+.mapa-lista li.saida .mapa-num, .mapa-lista li.doces .mapa-num { background: none; font-size: 1rem; }
+.mapa-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; font-size: 0.8rem; color: #777; }
+.mapa-legenda span { display: inline-flex; align-items: center; gap: 5px; }
+.mapa-legenda .mapa-num { width: 18px; height: 18px; font-size: 0.65rem; }
+.mapa-legenda-passagem::before { content: ""; width: 22px; border-top: 3px dashed var(--dourado); }
+.mapa-nota { text-align: center; font-size: 0.8rem; color: #999; margin-top: 6px; }
+
+@media (max-width: 600px) {
+    .mapa-rotulo { display: none; }   /* no celular os nomes ficam na lista abaixo do mapa */
+    .mapa-lista li { font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mapa-rota, .mapa-bandeira { animation: none; }
+}
+
 /* --- FOOTER --- */
 .footer-dark { background-color: #222; color: var(--branco); text-align: center; }
 .footer-dark h2 { color: var(--dourado); }
