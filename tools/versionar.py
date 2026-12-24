@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Evita que o navegador dos visitantes use versões antigas (cache) de
-style.css, script.js e fotos/<ano>.js depois de uma atualização.
+style.css, script.js, fotos/<ano>.js e mapa/trajeto.js depois de uma atualização.
 
 Ele coloca um "?v=<código>" no fim de cada link desses arquivos nas páginas,
 por exemplo script.js?v=3fa9c1d2. O código muda sempre que o arquivo muda,
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-LINK = re.compile(r'((?:href|src)=")((?:style\.css|script\.js|fotos/\d{4}\.js))(?:\?v=[0-9a-f]*)?(")')
+LINK = re.compile(r'((?:href|src)=")((?:style\.css|script\.js|fotos/\d{4}\.js|mapa/trajeto\.js))(?:\?v=[0-9a-f]*)?(")')
 
 
 def codigo(arquivo):

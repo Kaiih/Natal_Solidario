@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=36cf04c3">
+    <link rel="stylesheet" href="style.css?v=c36b5631">
 </head>
 <body>
 
@@ -81,32 +81,9 @@
         <h2 class="section-title">Nosso Trajeto</h2>
         <p class="mapa-intro">Saímos do Capão Raso e levamos doces a cada comunidade pelo caminho. Acompanhe a camionete do Papai Noel! 🎅</p>
 
-        <!-- MAPA: mapinha ilustrativo (posições aproximadas). Para mudar o trajeto,
-             edite a lista abaixo — na ordem em que a carreata passa.
-               tipo: "saida"    = casinha com bandeira
-                     "parada"   = alfinete vermelho numerado (vilas/comunidades)
-                     "doces"    = caminho onde entregamos bastante (montinho de doces)
-                     "passagem" = só caminho
-               x, y: posição no desenho (0–900 na horizontal, 0–520 na vertical; oeste à esquerda, norte em cima)
-               rotulo: lado do nome — "direita", "esquerda", "cima" ou "baixo" -->
+        <!-- MAPA: desenhado a partir de mapa/trajeto.js. Para mudar o trajeto, edite a lista PONTOS
+             em tools/gerar_mapa.py e rode "python3 tools/gerar_mapa.py". -->
         <div class="mapa-carreata" id="mapa-carreata"></div>
-        <script>
-            window.TRAJETO_CARREATA = [
-                { nome: "Capão Raso",                     tipo: "saida",    x: 730, y: 255, rotulo: "baixo" },
-                { nome: "Vila Nossa Senhora da Luz",      tipo: "parada",   x: 600, y: 245, rotulo: "cima" },
-                { nome: "Terminal do CIC",                tipo: "passagem", x: 560, y: 345, rotulo: "direita" },
-                { nome: "Fazendinha",                     tipo: "passagem", x: 500, y: 105, rotulo: "cima" },
-                { nome: "R. Des. Cid Campelo",            tipo: "doces",    x: 405, y: 195, rotulo: "cima" },
-                { nome: "Vila Barigui",                   tipo: "parada",   x: 435, y: 345, rotulo: "baixo" },
-                { nome: "Av. Juscelino Kubitschek",       tipo: "doces",    x: 300, y: 265, rotulo: "baixo" },
-                { nome: "Terminal do Caiuá",              tipo: "passagem", x: 245, y: 110, rotulo: "direita" },
-                { nome: "Sabará - CIC",                   tipo: "parada",   x: 150, y: 190, rotulo: "esquerda" },
-                { nome: "Comunidade Corbélia",            tipo: "parada",   x: 115, y: 335, rotulo: "baixo" },
-                { nome: "Vila Verde",                     tipo: "parada",   x: 310, y: 450, rotulo: "direita" },
-                { nome: "Parque Industrial",              tipo: "doces",    x: 660, y: 440, rotulo: "baixo" },
-                { nome: "Vila Formosa (Novo Mundo)",      tipo: "parada",   x: 835, y: 125, rotulo: "esquerda" }
-            ];
-        </script>
     </div>
 </section>
 
@@ -192,6 +169,7 @@
     </div>
 </footer>
 
-<script src="script.js?v=d610a99d"></script>
+<script src="mapa/trajeto.js?v=0004d838"></script>
+<script src="script.js?v=60f38038"></script>
 </body>
 </html>
