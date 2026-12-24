@@ -113,27 +113,19 @@ function aplicarCapas() {
     });
 }
 
-// Mapinha ilustrativo do trajeto: <div id="mapa-carreata"> + window.TRAJETO_CARREATA (ver 2026.html).
+// Mapa do trajeto: <div id="mapa-carreata"> + mapa/trajeto.js (window.MAPA_TRAJETO),
+// gerado por tools/gerar_mapa.py com dados reais do OpenStreetMap.
 // Tipos de ponto: "saida" (casinha com bandeira), "parada" (alfinete numerado),
 // "doces" (caminho onde entregamos bastante) e "passagem" (só caminho).
-const MAPA_LARGURA = 900;
-const MAPA_ALTURA = 520;
-
 function montarMapa() {
     const caixa = document.getElementById('mapa-carreata');
-    const pontos = window.TRAJETO_CARREATA;
-    if (!caixa || !Array.isArray(pontos) || pontos.length < 2) return;
+    const mapa = window.MAPA_TRAJETO;
+    if (!caixa || !mapa || !Array.isArray(mapa.pontos) || mapa.pontos.length < 2) return;
+    const pontos = mapa.pontos;
+    const L = mapa.largura, A = mapa.altura;
 
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-    // Curva suave passando por todos os pontos (Catmull-Rom → Bézier)
-    let rota = `M${pontos[0].x},${pontos[0].y}`;
-    for (let i = 0; i < pontos.length - 1; i++) {
-        const p0 = pontos[i - 1] || pontos[i], p1 = pontos[i], p2 = pontos[i + 1], p3 = pontos[i + 2] || p2;
-        const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-        const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
-        rota += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x},${p2.y}`;
-    }
+    const rota = mapa.rota;
 
     // Posição do nome em relação ao centro do marcador
     const lados = {
@@ -234,28 +226,35 @@ function montarMapa() {
             <circle cx="24" cy="-8" r="3" fill="#bbb"/>
         </g></g>`;
 
+    const bairros = mapa.bairros || [];
+    const camada = (lista, classe) => `<g class="${classe}">${(lista || []).map((d) => `<path d="${d}"/>`).join('')}</g>`;
     caixa.innerHTML = `
-        <svg viewBox="0 0 ${MAPA_LARGURA} ${MAPA_ALTURA}" role="img" aria-label="Mapa ilustrativo do trajeto da carreata">
-            <defs>
-                <pattern id="mapa-grade" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M40 0 L0 0 0 40" class="mapa-grade"/>
-                </pattern>
-            </defs>
-            <rect width="${MAPA_LARGURA}" height="${MAPA_ALTURA}" rx="18" class="mapa-fundo"/>
-            <rect width="${MAPA_LARGURA}" height="${MAPA_ALTURA}" rx="18" fill="url(#mapa-grade)"/>
-            <g class="mapa-bussola" transform="translate(${MAPA_LARGURA - 42},48)">
+        <svg viewBox="0 0 ${L} ${A}" role="img" aria-label="Mapa do trajeto da carreata em Curitiba">
+            <defs><clipPath id="mapa-recorte"><rect width="${L}" height="${A}" rx="18"/></clipPath></defs>
+            <g clip-path="url(#mapa-recorte)">
+            <rect width="${L}" height="${A}" class="mapa-fundo"/>
+            <g class="mapa-bairros">${bairros.map((b, i) =>
+                `<path d="${b.d}" class="mapa-bairro mapa-bairro-${b.nome === 'CIC' ? 'cic' : i % 4}"/>`).join('')}</g>
+            ${camada(mapa.rios, 'mapa-rios')}
+            ${camada(mapa.ruas && mapa.ruas.pequena, 'mapa-ruas-pequenas')}
+            ${camada(mapa.ruas && mapa.ruas.media, 'mapa-ruas-medias')}
+            ${camada(mapa.ruas && mapa.ruas.grande, 'mapa-ruas-grandes')}
+            <g class="mapa-bairro-nomes">${bairros.filter((b) => b.rotulo).map((b) =>
+                `<text x="${b.x}" y="${b.y}" class="${b.nome === 'CIC' ? 'mapa-bairro-cic-nome' : ''}">${esc(b.nome)}</text>`).join('')}</g>
+            <g class="mapa-bussola" transform="translate(${L - 42},48)">
                 <circle r="20"/><path d="M0 -14 L6 4 L0 0 L-6 4 Z"/><text y="-24">N</text>
             </g>
-            <text x="24" y="${MAPA_ALTURA - 20}" class="mapa-cidade">Curitiba · PR</text>
+            <text x="24" y="${A - 22}" class="mapa-cidade">Curitiba · PR</text>
             <path d="${rota}" class="mapa-rota-sombra"/>
             <path d="${rota}" class="mapa-rota"/>
             ${marcadores.join('')}
             <g class="mapa-balas"></g>
             ${camionete}
+            </g>
         </svg>
         <ol class="mapa-lista">${lista.join('')}</ol>
         <p class="mapa-legenda"><span>🏠 saída</span><span><b class="mapa-num">1</b> comunidades</span><span>🍬 muitos doces pelo caminho</span><span class="mapa-legenda-passagem">caminho</span></p>
-        <p class="mapa-nota">Mapa ilustrativo — as posições são aproximadas.</p>`;
+        <p class="mapa-nota">Trajeto aproximado${mapa.km ? ` (cerca de ${Math.round(mapa.km)} km)` : ''} · Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap</a></p>`;
 
     animarCamionete(caixa, pontos);
 }
@@ -268,9 +267,9 @@ function animarCamionete(caixa, pontos) {
     const corpo = svg.querySelector('.mapa-camionete-corpo');
     const balas = svg.querySelector('.mapa-balas');
     const total = rota.getTotalLength();
-    const VELOCIDADE = 70;          // unidades do desenho por segundo
+    const duracao = Math.min(55, Math.max(25, total / 90)); // segundos para percorrer o trajeto todo
+    const VELOCIDADE = total / duracao;                        // unidades do desenho por segundo
     const PARADA_NO_FIM = 2.5;      // segundos parada na última comunidade antes de recomeçar
-    const duracao = total / VELOCIDADE;
     const pontosComEntrega = pontos.filter((p) => p.tipo === 'parada' || p.tipo === 'doces');
     const DOCES = ['🍬', '🍭', '🍫', '🍬'];
     const NS = 'http://www.w3.org/2000/svg';
