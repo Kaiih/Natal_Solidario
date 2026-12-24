@@ -1,4 +1,68 @@
+// Onde ficam as fotos geradas por tools/publicar_fotos.py.
+// Fotos no Cloudflare R2 (bucket natal-solidario).
+// Para testar só com as fotos do computador, troque por 'midia/'.
+const MIDIA_BASE_URL = 'https://pub-53bad8ccdd88409c991900940e89b5e6.r2.dev/';
+const FOTOS_POR_VEZ = 60;
+
+// Monta a galeria do ano a partir de fotos/<ano>.js (window.GALERIAS[ano]).
+function montarGaleria() {
+    const gallery = document.getElementById('gallery');
+    if (!gallery || !gallery.dataset.ano) return;
+    const ano = gallery.dataset.ano;
+    const itens = (window.GALERIAS && window.GALERIAS[ano]) || [];
+    if (!itens.length) return;
+
+    const base = `${MIDIA_BASE_URL}${ano}/`;
+    let mostrados = 0;
+    let numeroFoto = 0;
+
+    const botaoMais = document.createElement('button');
+    botaoMais.type = 'button';
+    botaoMais.className = 'btn-mais-fotos';
+    gallery.after(botaoMais);
+
+    function mostrarMais() {
+        const fim = Math.min(mostrados + FOTOS_POR_VEZ, itens.length);
+        const frag = document.createDocumentFragment();
+        for (let i = mostrados; i < fim; i++) {
+            const item = itens[i];
+            if (item.tipo === 'video') {
+                const video = document.createElement('video');
+                video.className = 'gallery-video';
+                video.src = `${base}videos/${item.nome}.mp4`;
+                video.poster = `${base}videos/${item.nome}.jpg`;
+                video.controls = true;
+                video.preload = 'none';
+                video.playsInline = true;
+                frag.appendChild(video);
+            } else {
+                numeroFoto++;
+                const img = document.createElement('img');
+                img.className = 'gallery-img';
+                img.src = `${base}thumb/${item.nome}.jpg`;
+                img.dataset.full = `${base}web/${item.nome}.jpg`;
+                img.alt = `Natal ${ano} — foto ${numeroFoto}`;
+                img.width = item.w;
+                img.height = item.h;
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                frag.appendChild(img);
+            }
+        }
+        gallery.appendChild(frag);
+        mostrados = fim;
+        const restam = itens.length - mostrados;
+        botaoMais.hidden = restam === 0;
+        botaoMais.textContent = `Ver mais fotos (${restam} restantes)`;
+    }
+
+    botaoMais.addEventListener('click', mostrarMais);
+    mostrarMais();
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+
+    montarGaleria();
 
     // Lightbox
     const lightbox = document.getElementById('lightbox');
@@ -19,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function showImage() {
         if (!lightboxImg || !galleryImages[currentIndex]) return;
-        lightboxImg.src = galleryImages[currentIndex].src;
+        lightboxImg.src = galleryImages[currentIndex].dataset.full || galleryImages[currentIndex].src;
         lightboxImg.alt = galleryImages[currentIndex].alt;
         if (prevBtn) prevBtn.disabled = currentIndex === 0;
         if (nextBtn) nextBtn.disabled = currentIndex === galleryImages.length - 1;
@@ -37,10 +101,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (lightbox) lightbox.style.display = 'none';
     }
 
-    const allGalleryImgs = Array.from(document.querySelectorAll('.gallery-img'));
-    allGalleryImgs.forEach((img, index) => {
-        img.addEventListener('click', () => openLightbox(allGalleryImgs, index));
-    });
+    // Um único listener na galeria: funciona também para as fotos do "Ver mais".
+    const galeria = document.getElementById('gallery');
+    if (galeria) {
+        galeria.addEventListener('click', (e) => {
+            const img = e.target.closest('.gallery-img');
+            if (!img) return;
+            const imgs = Array.from(galeria.querySelectorAll('.gallery-img'));
+            openLightbox(imgs, imgs.indexOf(img));
+        });
+    }
 
     if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
     if (prevBtn) prevBtn.addEventListener('click', () => navigate(-1));
@@ -69,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Oculta placeholder "Fotos em breve" se a galeria tiver imagens reais
     const gallery = document.getElementById('gallery');
     const emptyGallery = document.querySelector('.empty-gallery');
-    if (gallery && emptyGallery && gallery.querySelectorAll('.gallery-img').length > 0) {
+    if (gallery && emptyGallery && gallery.querySelectorAll('.gallery-img, .gallery-video').length > 0) {
         emptyGallery.style.display = 'none';
     }
 });

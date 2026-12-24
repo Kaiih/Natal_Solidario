@@ -1,0 +1,9 @@
+# Fotos e vídeos originais: ficam só no computador / R2, nunca no Git.
+# (Arquivos já commitados, como img/2024/2024-00.jpg, continuam no repositório.)
+img/20*/*
+!img/20*/.gitkeep
+
+# Versões geradas por tools/publicar_fotos.py (vão para o R2)
+midia/
+
+__pycache__/

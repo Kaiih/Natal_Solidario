@@ -47,20 +47,12 @@
 
         <h2 class="section-title" style="font-size: 2rem; margin-top: 10px;">Galeria de Fotos</h2>
 
-        <div class="gallery-grid" id="gallery">
-            <img src="img/2024/2024-00.jpg" alt="Natal 2024 — foto 1" class="gallery-img">
-            <img src="img/2024/2024-40.jpg" alt="Natal 2024 — foto 2" class="gallery-img">
-            <img src="img/2024/2024-41.jpg" alt="Natal 2024 — foto 3" class="gallery-img">
-            <img src="img/2024/2024-50.jpg" alt="Natal 2024 — foto 4" class="gallery-img">
-            <img src="img/2024/2024-61.jpg" alt="Natal 2024 — foto 5" class="gallery-img">
-
-            <!-- Para adicionar mais fotos: -->
-            <!-- <img src="img/2024/nome-da-foto.jpg" alt="Natal 2024 — descrição" class="gallery-img"> -->
+        <!-- FOTOS: rode "python3 tools/publicar_fotos.py 2024" — a galeria é montada a partir de fotos/2024.js -->
+        <div class="gallery-grid" id="gallery" data-ano="2024">
 
             <div class="empty-gallery">
                 <p class="empty-icon">📷</p>
                 <p>As fotos desta edição serão adicionadas em breve.</p>
-                <p style="margin-top: 8px; font-size: 0.85rem;">Coloque as imagens em <code>img/2024/</code> e adicione as tags &lt;img&gt; acima.</p>
             </div>
         </div>
     </div>
@@ -86,6 +78,7 @@
     <button class="lightbox-btn" id="lightbox-next" type="button" aria-label="Próxima foto">&#10095;</button>
 </div>
 
+<script src="fotos/2024.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
