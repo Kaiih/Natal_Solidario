@@ -229,6 +229,11 @@ def main():
         encoding="utf-8",
     )
 
+    # Atualiza o ?v= dos links nas páginas para o navegador não usar a lista antiga.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from versionar import versionar
+    versionar()
+
     tamanho_mb = sum(f.stat().st_size for f in pasta_ano.rglob("*") if f.is_file()) / 1e6
     print(f"✔ {len(itens)} itens na galeria ({novas} fotos novas processadas"
           + (f", {removidos} arquivos antigos removidos" if removidos else "") + ")")

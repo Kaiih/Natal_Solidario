@@ -60,9 +60,21 @@ function montarGaleria() {
     mostrarMais();
 }
 
+// Capa dos cards de ano na página inicial: <div class="year-card-bg" data-capa="2017/thumb/foto.jpg">
+// Se a foto não carregar, fica o degradê verde que já está no style do card.
+function aplicarCapas() {
+    document.querySelectorAll('.year-card-bg[data-capa]').forEach((card) => {
+        const url = MIDIA_BASE_URL + card.dataset.capa;
+        const img = new Image();
+        img.onload = () => { card.style.backgroundImage = `url('${url}')`; };
+        img.src = url;
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
 
     montarGaleria();
+    aplicarCapas();
 
     // Lightbox
     const lightbox = document.getElementById('lightbox');
