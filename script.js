@@ -9,10 +9,15 @@ function montarGaleria() {
     const gallery = document.getElementById('gallery');
     if (!gallery || !gallery.dataset.ano) return;
     const ano = gallery.dataset.ano;
-    const itens = (window.GALERIAS && window.GALERIAS[ano]) || [];
-    if (!itens.length) return;
+    const todos = (window.GALERIAS && window.GALERIAS[ano]) || [];
+    if (!todos.length) return;
 
     const base = `${MIDIA_BASE_URL}${ano}/`;
+    // Vídeos ficam numa seção própria, antes das fotos (ver montarVideos)
+    const videos = todos.filter((i) => i.tipo === 'video');
+    const itens = todos.filter((i) => i.tipo !== 'video');
+    if (videos.length) montarVideos(gallery, videos, base, itens.length);
+    if (!itens.length) return;
     let mostrados = 0;
     let numeroFoto = 0;
 
@@ -60,12 +65,73 @@ function montarGaleria() {
     mostrarMais();
 
     // Usados pelo lightbox e pelos botões de atalho
-    gallery.totalFotos = itens.filter((i) => i.tipo !== 'video').length;
+    gallery.totalFotos = itens.length;
     gallery.temMais = () => mostrados < itens.length;
     gallery.carregarMais = () => { if (!gallery.temMais()) return false; mostrarMais(); return true; };
     gallery.carregarTudo = () => { while (gallery.temMais()) mostrarMais(); };
 
     criarAtalhosGaleria(gallery);
+}
+
+// Seção "Vídeos" antes da galeria de fotos + botões "📷 Fotos (N)" e "🎬 Vídeos (N)" para pular entre elas.
+function montarVideos(gallery, videos, base, totalFotos) {
+    const tituloFotos = gallery.previousElementSibling; // o <h2> "Galeria de Fotos"
+    const ancora = tituloFotos && tituloFotos.tagName === 'H2' ? tituloFotos : gallery;
+    ancora.id = ancora.id || 'galeria-fotos';
+
+    // Abas que filtram o que aparece: Tudo / Fotos / Vídeos
+    const area = gallery.parentElement;
+    area.dataset.filtro = 'tudo';
+    const atalhos = document.createElement('div');
+    atalhos.className = 'galeria-abas';
+    atalhos.setAttribute('role', 'tablist');
+    const abas = [['tudo', 'Tudo', totalFotos + videos.length], ['fotos', '📷 Fotos', totalFotos], ['videos', '🎬 Vídeos', videos.length]]
+        .filter(([, , n]) => n > 0);
+    atalhos.innerHTML = abas.map(([filtro, nome, n]) =>
+        `<button type="button" role="tab" class="galeria-aba" data-filtro="${filtro}" aria-selected="${filtro === 'tudo'}">${nome} <span>${n}</span></button>`).join('');
+    atalhos.addEventListener('click', (e) => {
+        const aba = e.target.closest('.galeria-aba');
+        if (!aba) return;
+        area.dataset.filtro = aba.dataset.filtro;
+        atalhos.querySelectorAll('.galeria-aba').forEach((b) => b.setAttribute('aria-selected', String(b === aba)));
+        // Se a barra já estava presa no topo, volta para o começo do que foi escolhido
+        if (atalhos.getBoundingClientRect().top <= alturaCabecalho() + 2) {
+            window.scrollTo({ top: atalhos.getBoundingClientRect().top + window.scrollY - alturaCabecalho(), behavior: 'smooth' });
+        }
+        window.dispatchEvent(new Event('scroll')); // atualiza os botões flutuantes
+    });
+
+    // A barra de abas gruda logo abaixo do cabeçalho (que muda de altura no celular)
+    const alturaCabecalho = () => (document.querySelector('header') || { offsetHeight: 0 }).offsetHeight;
+    const ajustarTopo = () => atalhos.style.setProperty('--topo-abas', `${alturaCabecalho()}px`);
+    ajustarTopo();
+    window.addEventListener('resize', ajustarTopo);
+
+    const secao = document.createElement('div');
+    secao.className = 'galeria-videos';
+    secao.innerHTML = `<h2 class="section-title" id="galeria-videos" style="font-size: 2rem; margin-top: 10px;">Vídeos</h2>`;
+    const grade = document.createElement('div');
+    grade.className = 'video-grid';
+    videos.forEach((item, n) => {
+        const video = document.createElement('video');
+        video.className = 'gallery-video';
+        video.src = `${base}videos/${item.nome}.mp4`;
+        video.poster = `${base}videos/${item.nome}.jpg`;
+        video.controls = true;
+        video.preload = 'none';
+        video.playsInline = true;
+        video.setAttribute('aria-label', `Vídeo ${n + 1}`);
+        // Tocar um vídeo pausa os outros
+        video.addEventListener('play', () => grade.querySelectorAll('video').forEach((v) => { if (v !== video) v.pause(); }));
+        grade.appendChild(video);
+    });
+    secao.appendChild(grade);
+
+    ancora.before(atalhos, secao);
+    ancora.style.marginTop = '40px';
+
+    const vazio = gallery.querySelector('.empty-gallery');
+    if (vazio && !totalFotos) vazio.querySelector('p:last-child').textContent = 'Por enquanto, só vídeos neste ano.';
 }
 
 // Botões flutuantes "⬆ Início" e "Ir para o final ⬇" enquanto a pessoa rola pelas fotos.
