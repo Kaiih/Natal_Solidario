@@ -283,6 +283,36 @@ header {
 .btn-mais-fotos:hover { background: var(--verde-natal); color: var(--branco); }
 .btn-mais-fotos[hidden] { display: none; }
 
+/* Abas "Tudo / 📷 Fotos / 🎬 Vídeos" e seção de vídeos */
+.galeria-abas {
+    position: sticky; top: var(--topo-abas, 78px); z-index: 50;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+    margin: 0 -10px 30px; padding: 12px 10px;
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px);
+}
+.galeria-aba {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 20px; border-radius: 999px;
+    border: 2px solid var(--verde-natal); background: var(--branco); color: var(--verde-natal);
+    font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.galeria-aba span { background: var(--verde-natal); color: var(--branco); border-radius: 999px; padding: 1px 9px; font-size: 0.8rem; transition: background 0.2s, color 0.2s; }
+.galeria-aba:hover { background: #e8f2ec; }
+.galeria-aba[aria-selected="true"] { background: var(--verde-natal); color: var(--branco); }
+.galeria-aba[aria-selected="true"] span { background: var(--dourado); color: #222; }
+[data-filtro="fotos"] > .galeria-videos { display: none; }
+[data-filtro="videos"] > #galeria-fotos, [data-filtro="videos"] > #gallery, [data-filtro="videos"] > .btn-mais-fotos { display: none !important; }
+[data-filtro="fotos"] > #galeria-fotos { margin-top: 10px !important; }
+@media (max-width: 600px) {
+    .galeria-abas { gap: 6px; padding: 10px 4px; flex-wrap: nowrap; }
+    .galeria-aba { padding: 6px 11px; font-size: 0.8rem; gap: 5px; white-space: nowrap; }
+    .galeria-aba span { padding: 0 7px; font-size: 0.72rem; }
+}
+#galeria-videos, #galeria-fotos { scroll-margin-top: 90px; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+.video-grid .gallery-video { height: auto; aspect-ratio: 9 / 16; }
+@media (max-width: 600px) { .video-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
 /* --- EMPTY GALLERY --- */
 .empty-gallery {
     grid-column: 1 / -1;
